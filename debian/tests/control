@@ -1,0 +1,3 @@
+Test-Command: test -x /usr/bin/alsa-scarlett-gui
+Depends: @
+Restrictions: superficial

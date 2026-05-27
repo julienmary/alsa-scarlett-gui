@@ -1,0 +1,32 @@
+alsa-scarlett-gui (1.0~beta9-1) unstable; urgency=medium
+
+  * New upstream beta release 1.0beta9
+    - Front Panel tab for brightness and sleep time
+    - Right-click context menu for stereo linking in routing window
+    - Welcome popup with version-scoped acknowledge
+    - Fix ALSA info events getting ignored
+    - Add missing GPL-2.0 and Linux-syscall-note license texts
+  * Carry "Export Names to PipeWire" button in I/O Configuration
+    (writes a WirePlumber userspace rule so custom channel names show
+    up in Ardour and other JACK/PipeWire clients)
+  * Use GtkAlertDialog instead of deprecated gtk_message_dialog_new
+
+ -- Julien Mary <julien.mary@gmail.com>  Wed, 27 May 2026 15:18:12 +0200
+
+alsa-scarlett-gui (1.0~beta-1) unstable; urgency=medium
+
+  * Bug fixes
+
+ -- julien mary <julien@teleonomy.net>  Wed, 25 Feb 2026 16:53:57 +0100
+
+alsa-scarlett-gui (1.0~beta3-1) unstable; urgency=medium
+
+  * New upstream beta release 1.0beta3
+  * DSP window with parametric EQ and compressor controls for Vocaster
+  * Configuration window with custom I/O naming and visibility settings
+  * Device presets support
+  * Stereo linking throughout routing, mixer, and configuration windows
+  * Monitor groups and firmware update support for big 4th Gen interfaces
+  * Numerous visual and usability improvements
+
+ -- Julien Mary <julien.mary@example.com>  Fri, 07 Feb 2026 11:00:00 +0100

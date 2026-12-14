@@ -123,7 +123,13 @@ static void free_names(GArray *names) {
   g_array_free(names, TRUE);
 }
 
-// Build the WirePlumber config file content
+// Build the WirePlumber config file content.
+//
+// The rules only match nodes exposing every hardware channel (the
+// Direct and Pro Audio profiles), by channel count. A profile that
+// splits the card into smaller nodes (UCM HiFi) must not match: each
+// split node would take the first names of the list, whatever
+// channels it carries.
 static char *build_config(struct alsa_card *card) {
   GArray *in_names = collect_hw_src_names(card);
   GArray *out_names = collect_hw_snk_names(card);
@@ -138,7 +144,7 @@ static char *build_config(struct alsa_card *card) {
     "monitor.alsa.rules = [\n"
     "  {\n"
     "    matches = [\n"
-    "      { node.name = \"~alsa_input.*%s.*source\" }\n"
+    "      { node.name = \"~alsa_input.*%s.*\", audio.channels = %u }\n"
     "    ]\n"
     "    actions = {\n"
     "      update-props = {\n"
@@ -148,7 +154,7 @@ static char *build_config(struct alsa_card *card) {
     "  }\n"
     "  {\n"
     "    matches = [\n"
-    "      { node.name = \"~alsa_output.*%s.*sink\" }\n"
+    "      { node.name = \"~alsa_output.*%s.*\", audio.channels = %u }\n"
     "    ]\n"
     "    actions = {\n"
     "      update-props = {\n"
@@ -158,8 +164,8 @@ static char *build_config(struct alsa_card *card) {
     "  }\n"
     "]\n",
     card->serial,
-    card->serial, in_str,
-    card->serial, out_str
+    card->serial, in_names->len, in_str,
+    card->serial, out_names->len, out_str
   );
 
   g_free(in_str);

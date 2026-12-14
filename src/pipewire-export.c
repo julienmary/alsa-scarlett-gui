@@ -244,6 +244,23 @@ static GArray *collect_pcm_playback_names(struct alsa_card *card) {
   return names;
 }
 
+// Escape a name for use inside a double-quoted string of the
+// WirePlumber (SPA JSON) config: backslash and double quote are
+// escaped, control characters are replaced by a space.
+// Returns newly allocated string.
+static char *escape_name(const char *name) {
+  GString *s = g_string_new(NULL);
+
+  for (const char *c = name; *c; c++) {
+    if (*c == '\\' || *c == '"')
+      g_string_append_c(s, '\\');
+
+    g_string_append_c(s, (unsigned char)*c < 0x20 ? ' ' : *c);
+  }
+
+  return g_string_free(s, FALSE);
+}
+
 // Format names array as a JSON-like WirePlumber array string with
 // numeric prefix for Ardour sort order.
 // prefix: "In" or "Out"
@@ -251,12 +268,13 @@ static char *format_channel_names(GArray *names, const char *prefix) {
   GString *s = g_string_new("[");
 
   for (guint i = 0; i < names->len; i++) {
-    char *name = g_array_index(names, char *, i);
+    char *name = escape_name(g_array_index(names, char *, i));
 
     if (i > 0)
       g_string_append(s, ", ");
 
     g_string_append_printf(s, "\"%s %02d %s\"", prefix, i + 1, name);
+    g_free(name);
   }
 
   g_string_append(s, "]");

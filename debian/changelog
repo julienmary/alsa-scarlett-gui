@@ -1,3 +1,15 @@
+alsa-scarlett-gui (1.0~beta9-2) unstable; urgency=medium
+
+  * Export Names to PipeWire:
+    - match PipeWire nodes by channel count, so only nodes exposing every
+      PCM channel are renamed (Direct and Pro Audio profiles) and the
+      split nodes of a UCM HiFi profile are left untouched
+    - name the PCM channels after the routing instead of after the
+      hardware port of the same number
+    - escape quotes and backslashes in exported names
+
+ -- Julien Mary <julien.mary@gmail.com>  Mon, 14 Dec 2026 05:45:02 +0100
+
 alsa-scarlett-gui (1.0~beta9-1) unstable; urgency=medium
 
   * New upstream beta release 1.0beta9

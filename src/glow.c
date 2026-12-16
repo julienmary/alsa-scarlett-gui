@@ -144,27 +144,15 @@ static int compute_src_level_index(
     return -1;
   }
 
-  // without labels, level meters are at sinks only; find a sink
-  // connected to this source and return its level index
-  for (int i = 0; i < card->routing_snks->len; i++) {
-    struct routing_snk *r_snk = &g_array_index(
-      card->routing_snks, struct routing_snk, i
-    );
-
-    if (r_snk->effective_source_idx != r_src->id)
-      continue;
-
-    if (r_snk->level_index >= 0)
-      return r_snk->level_index;
-  }
-
+  // without labels, level meters are at sinks only; the level of a
+  // source depends on the current routing so can't be cached here (see
+  // get_routing_src_level_db())
   return -1;
 }
 
 // compute and cache level meter indices for all routing srcs/snks
 void init_routing_level_indices(struct alsa_card *card) {
 
-  // sinks first (sources may depend on them in the no-labels path)
   for (int i = 0; i < card->routing_snks->len; i++) {
     struct routing_snk *r_snk = &g_array_index(
       card->routing_snks, struct routing_snk, i
@@ -186,12 +174,27 @@ int get_routing_snk_level_index(struct routing_snk *r_snk) {
 }
 
 // get level in dB for a routing source (-80 if no level data)
+//
+// a source the hardware doesn't meter takes the level of a sink it is
+// currently routed to
 double get_routing_src_level_db(
   struct alsa_card   *card,
   struct routing_src *r_src
 ) {
-  if (r_src->level_index < 0)
+  if (r_src->port_category == PC_OFF || !card->routing_levels)
     return -80.0;
 
-  return card->routing_levels[r_src->level_index];
+  if (r_src->level_index >= 0)
+    return card->routing_levels[r_src->level_index];
+
+  for (int i = 0; i < card->routing_snks->len; i++) {
+    struct routing_snk *r_snk = &g_array_index(
+      card->routing_snks, struct routing_snk, i
+    );
+
+    if (r_snk->effective_source_idx == r_src->id && r_snk->level_index >= 0)
+      return card->routing_levels[r_snk->level_index];
+  }
+
+  return -80.0;
 }

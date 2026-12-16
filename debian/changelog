@@ -1,3 +1,11 @@
+alsa-scarlett-gui (1.0~beta9-3) unstable; urgency=medium
+
+  * Fix stale source levels after a routing change: a silent source could
+    show the level of another source (routing and mixer windows, gain
+    dials) until the application was restarted
+
+ -- Julien Mary <julien.mary@gmail.com>  Wed, 16 Dec 2026 12:32:31 +0100
+
 alsa-scarlett-gui (1.0~beta9-2) unstable; urgency=medium
 
   * Export Names to PipeWire:
